@@ -4,7 +4,7 @@ build-backend = "poetry.core.masonry.api"
 
 [tool.poetry]
 name = "qcom-capsule-tool"
-version = "1.0.0"
+version = "1.1.0"
 description = "Qualcomm capsule generation tools for UEFI firmware updates"
 license = "BSD-3-Clause-Clear"
 authors = ["Qualcomm Innovation Center <noreply@qualcomm.com>"]
