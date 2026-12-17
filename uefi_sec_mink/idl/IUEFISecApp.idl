@@ -1,0 +1,199 @@
+// Copyright (c) Qualcomm Technologies, Inc. and/or its subsidiaries.
+// SPDX-License-Identifier: BSD-3-Clause-Clear
+
+//-------------------------------------------------------------------
+// Interface to uefisec TA APIs
+// 
+// NOTE:
+// As per MINK IDL, 
+// Each of the input buffer is described by a pointer and a size.
+// Each of the output buffer is described by a  C parameters: 
+//    a pointer to the underlying type,
+//    a size_t length, indicating the maximum number of elements that may be written to by the callee, 
+//    and a size_t * pointing to a value that, on return, will hold the number of elements returned by the callee.
+// CHAR16 is not a valida data type. 
+// Parmater passed to ID layer can be either in or out parameter but not in and out.
+// NULL pointer values as function parameters (for values other than array pointers) are by default disallowed.
+// VariableName is be passed as CHAR16 for buffer
+//------------------------------------------------------------------
+
+/** @cond */
+/* 128-bit unique identifier value. */
+struct VendorGUIDType
+{
+  uint32  Data1;
+  uint16  Data2;
+  uint16  Data3;
+  uint8[8] Data4;
+}; 
+/** @endcond */
+
+/** @cond */
+interface IUEFISecApp {
+/** @endcond */
+
+  /**
+   * @addtogroup IUEFISecApp
+   * @{
+   */
+
+   /** @cond */
+   error ERROR_INVALID_PARAMETER;
+   error ERROR_UNSUPPORTED;
+   error ERROR_WRITE_PROTECTED;
+   error ERROR_SECURITY_VIOLATION;
+   error ERROR_DEVICE_ERROR;
+   error ERROR_OUT_OF_RESOURCES;
+   error ERROR_VOLUME_CORRUPTED;
+   error ERROR_SIZE_OUT;
+   error ERROR_NOT_FOUND;
+   error ERROR_ALREADY_STARTED;   
+   /** @endcond */
+
+
+  /**
+  This code finds variable in variable store (Volatile or Non-Volatile).
+
+  @param[in] variableName   Name of Variable to be found.
+  @param[in] vendorGuid     Variable vendor GUID.
+  @param[in] attributesIn   Attribute value of input.
+  @param[in] dataSizeIn     Size of Data found. If size is less than the
+                            data, this value contains the required size.
+  @param[out] data          Data pointer.
+  @param[out] dataSizeOut   Size of Data.
+  @param[out] attributesOut Attribute value of the variable found.  
+  @param[out] errorCode     True value of Return status.     
+                            Object_OK                            on success.
+                            IUEFISecApp_ERROR_INVALID_PARAMETER  Invalid parameter.
+                            IUEFISecApp_ERROR_NOT_FOUND          Not found.
+                            IUEFISecApp_ERROR_SIZE_OUT           DataSize is too small for the result.
+                            IUEFISecApp_ERROR_DEVICE_ERROR       The variable could not be retrieved due to a hardware error.
+                            IUEFISecApp_ERROR_SECURITY_VIOLATION The variable could not be retrieved due to an authentication failure.
+                            IUEFISecApp_ERROR_UNSUPPORTED        Operation not supported.
+
+  @return                   Always return Object_OK.
+
+ */
+
+  method getVariable(in buffer variableName, in VendorGUIDType vendorGuid, in buffer attributesIn, in uint32 dataSizeIn, out buffer data, out uint32 dataSizeOut, out uint32 attributesOut,out uint32 errorCode );
+
+  /**
+  This code sets variable in storage blocks (Volatile or Non-Volatile).
+
+  @param[in] variableName   Name of Variable to be found.
+  @param[in] vendorGuid     Variable vendor GUID.
+  @param[in] attributes     Attribute value of the variable found.
+  @param[in] dataSize       Size of Data found. If size is less than
+                            the data, this value contains the required size.
+  @param[in] data           Data pointer. 
+  @param[out] errorCode     True value of Return status.
+                            Object_OK                             Set successfully.
+                            Object_ERROR                          Boot services variable cannot be set during runtime. 
+                            IUEFISecApp_ERROR_INVALID_PARAMETER   Invalid parameter.
+                            IUEFISecApp_ERROR_INVALID_PARAMETER   Size of input data does not match or attributes do not match existing variable in table.
+                            IUEFISecApp_ERROR_INVALID_PARAMETER   Signature DB update failure.
+                            IUEFISecApp_ERROR_INVALID_PARAMETER   Invalid combination of Attributes.
+                            IUEFISecApp_ERROR_WRITE_PROTECTD      Variable is read-only.
+                            IUEFISecApp_ERROR_OUT_OF_RESOURCES    Not enough space to store the variable.
+                            IUEFISecApp_ERROR_SECURITY_VIOLATION  DataSize less than size of AuthInfo.
+                            IUEFISecApp_ERROR_VOLUME_CORRUPTED    DataSize of existing variable was 0.This should not unless corruption of the variable store occurred.
+                            IUEFISecApp_ERROR_DEVICE_ERROR        Registration of PK/KEK failed.
+                            IUEFISecApp_ERROR_NOT_FOUND           The variable trying to be updated or deleted was not found.
+                            IUEFISecApp_ERROR_UNSUPPORTED         Operation not supported.
+
+  @return                   Always return Object_OK.   
+ */
+  method setVariable (in buffer variableName, in VendorGUIDType vendorGuid, in uint32 attributes, in uint32 dataSize, in buffer data, out uint32 errorCode );
+
+  /**
+  This code returns information about the EFI variables.
+
+  @param[in] attributes                     Attributes bitmask to specify the type
+                                            of variables on which to return information.
+  @param[out] maximumVariableStorageSize    Pointer to the maximum size of the
+                                            storage space available for the EFI
+                                            variables associated with the attributes specified.
+  @param[out] remainingVariableStorageSize  Pointer to the remaining size of the
+                                            storage space available for EFI
+                                            variables associated with the attributes specified.
+  @param[out] maximumVariableSize           Pointer to the maximum size of an
+                                            individual EFI variables associated with
+                                            the attributes specified.
+  @param[out] errorCode                     True value of Return status.
+                                            Object_OK                            Query successfully.  
+                                            IUEFISecApp_ERROR_INVALID_PARAMETER  An invalid combination of attributes bits was supplied. 
+                                            IUEFISecApp_ERROR_UNSUPPORTED        Operation not supported.
+
+  @return                                   Always return Object_OK.      
+ */
+  method queryVariableInfo (in uint32 attributes, out uint64 maximumVariableStorageSize, out uint64 remainingVariableStorageSize, out uint64 maximumVariableSize, out uint32 errorCode );
+
+ /**
+  This code Finds the Next available variable.
+
+  @param[in] variableNameSizeIn    Size of the variable name.
+  @param[in] variableNameIn        Pointer to current variable name.
+  @param[in] vendorGuidIn          Variable Vendor Guid.
+  @param[out] variableNameSizeOut  Size of the variable name.
+  @param[out] variableNameOut      Pointer to next variable name.
+  @param[out] vendorGuidOut        Variable Vendor Guid.  
+  @param[out] errorCode            True value of Return status.
+                                   Object_OK                            Find the specified variable.
+                                   IUEFISecApp_ERROR_INVALID_PARAMETER  Invalid parameter.
+                                   IUEFISecApp_ERROR_NOT_FOUND          Not found.
+                                   IUEFISecApp_ERROR_UNSUPPORTED        Operation not supported
+                                   IUEFISecApp_ERROR_SIZE_OUT           The variableNameSizeIn is too small for the result. VariableNameSizeOut has been updated with the size needed to complete the request.
+                                   IUEFISecApp_ERROR_DEVICE_ERROR       The variable name could not be retrieved due to a hardware error.
+
+  @return                          Always return Object_OK.
+ */
+  method getNextVariableName (in uint32 variableNameSizeIn, in buffer variableNameIn, in VendorGUIDType vendorGuidIn, out uint32 variableNameSizeOut, out buffer variableNameOut, out VendorGUIDType vendorGuidOut, out uint32 errorCode );
+
+ /**
+  This code Disable variable policy.
+
+  @param[out] errorCode     True value of Return status.
+                            Object_OK                             Disable successfully.
+                            Object_ERROR                          Boot services variable cannot be set during runtime. 
+                            IUEFISecApp_ERROR_INVALID_PARAMETER   Invalid parameter.
+                            IUEFISecApp_ERROR_WRITE_PROTECTD      Variable is read-only.
+                            IUEFISecApp_ERROR_WRITE_PROTECTD      Debug policy is locked.                            
+                            IUEFISecApp_ERROR_OUT_OF_RESOURCES    Not enough space to store the variable.
+                            IUEFISecApp_ERROR_VOLUME_CORRUPTED    DataSize of existing variable was 0.This should not unless corruption of the variable store occurred.
+                            IUEFISecApp_ERROR_NOT_FOUND           The variable trying to be updated or deleted was not found.
+                            IUEFISecApp_ERROR_UNSUPPORTED         Operation not supported.
+                            IUEFISecApp_ERROR_ALREADY_STARTED     Debug policy is in disabled state.
+
+  @return                   Always return Object_OK.                            
+ */
+  method disableVariablePolicy (out uint32 errorCode);
+
+ /**
+  This code Check variable policy.
+
+  @param[out] variablePolicyState     Variable policy flag: 0 - disabled, 1 - enabled.
+  @param[out] errorCode               True value of Return status.
+                                      Object_OK                             Read successfully.
+                                      Object_ERROR                          Boot services variable cannot be set during runtime. 
+                                      IUEFISecApp_ERROR_INVALID_PARAMETER   Invalid parameter.
+
+  @return                             Always return Object_OK.  
+ */
+  method isVariablePolicyEnabled (out uint8 variablePolicyState, out uint32 errorCode);
+
+  /**
+   * Sync variable storage tables to non-volatile storage.
+   *
+   * @param[in] tableId    Table ID to sync. 0 syncs all eligible changed tables.
+   * @param[out] errorCode Object_OK on success; IUEFISecApp_ERROR_INVALID_PARAMETER
+   *                       for an invalid table ID; IUEFISecApp_ERROR_DEVICE_ERROR
+   *                       for another sync failure.
+   *
+   * @return Always return Object_OK.
+   */
+  method syncVarTables (in uint32 tableId, out uint32 errorCode);
+
+  /* @} */ /* end_addtogroup IUEFISecApp */
+};
+
+

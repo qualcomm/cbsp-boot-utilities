@@ -1,0 +1,18 @@
+# Copyright (c) Qualcomm Technologies, Inc. and/or its subsidiaries.
+# SPDX-License-Identifier: BSD-3-Clause-Clear
+
+[Unit]
+Description=UEFI Sec Mink Service
+SourcePath=/usr/bin/uefi_sec_mink
+After=qteesupplicant.service
+Requires=qteesupplicant.service
+DefaultDependencies=no
+
+[Service]
+Type=simple
+ExecStart=/usr/bin/uefi_sec_mink
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target
